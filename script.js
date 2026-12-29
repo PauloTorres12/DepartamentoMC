@@ -93,9 +93,11 @@ const accordionToggle = document.querySelector('.accordion-toggle');
 const accordionContent = document.querySelector('.accordion-content');
 
 if (accordionToggle && accordionContent) {
+    accordionToggle.setAttribute('aria-expanded', 'false');
     accordionToggle.addEventListener('click', () => {
-        accordionToggle.classList.toggle('active');
+        const isActive = accordionToggle.classList.toggle('active');
         accordionContent.classList.toggle('active');
+        accordionToggle.setAttribute('aria-expanded', String(isActive));
     });
 }
 
@@ -128,15 +130,18 @@ const waFloatToggle = document.getElementById('whatsapp-float-toggle');
 const waFloatMenu = document.getElementById('whatsapp-float-menu');
 
 if (waFloatToggle && waFloatMenu) {
+    waFloatToggle.setAttribute('aria-expanded', 'false');
     waFloatToggle.addEventListener('click', (e) => {
         e.stopPropagation();
-        waFloatMenu.classList.toggle('active');
+        const isActive = waFloatMenu.classList.toggle('active');
+        waFloatToggle.setAttribute('aria-expanded', String(isActive));
     });
 
     // Close menu when clicking outside
     document.addEventListener('click', (e) => {
         if (!e.target.closest('.whatsapp-float')) {
             waFloatMenu.classList.remove('active');
+            waFloatToggle.setAttribute('aria-expanded', 'false');
         }
     });
 }
@@ -316,41 +321,4 @@ if (videoPlayer) {
     // Initial check and listener for resize
     updatePoster();
     window.addEventListener('resize', updatePoster);
-
-    videoPlayer.addEventListener('click', function () {
-        if (this.paused) {
-            this.play();
-            enterFullscreen(this);
-        }
-    });
-
-    videoPlayer.addEventListener('play', function () {
-        if (!document.fullscreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
-            enterFullscreen(this);
-        }
-    });
-
-    // Fullscreen exit handler
-    function onFullscreenChange() {
-        if (!document.fullscreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
-            // Exited fullscreen
-            videoPlayer.pause();
-            videoPlayer.load(); // Resets video to show poster
-        }
-    }
-
-    document.addEventListener('fullscreenchange', onFullscreenChange);
-    document.addEventListener('webkitfullscreenchange', onFullscreenChange);
-    document.addEventListener('mozfullscreenchange', onFullscreenChange);
-    document.addEventListener('MSFullscreenChange', onFullscreenChange);
-
-    function enterFullscreen(element) {
-        if (element.requestFullscreen) {
-            element.requestFullscreen().catch(err => console.log('Fullscreen blocked:', err));
-        } else if (element.webkitRequestFullscreen) { /* Safari */
-            element.webkitRequestFullscreen();
-        } else if (element.msRequestFullscreen) { /* IE11 */
-            element.msRequestFullscreen();
-        }
-    }
 }
